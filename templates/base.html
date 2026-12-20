@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if current_user.username %}
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">📦</div>
+        <div>
+          <h1>{{ app_name }}</h1>
+          <p class="subtitle">{{ store_name }} &bull; {{ app_subtitle }}</p>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+          Inventaris
+        </a>
+        {% if current_user.role == 'ADMIN' %}
+        <a href="{{ url_for('create_item') }}" class="nav-link {% if request.endpoint == 'create_item' %}active{% endif %}">
+          + Tambah Barang
+        </a>
+        <a href="{{ url_for('admin_panel') }}" class="nav-link {% if request.endpoint == 'admin_panel' %}active{% endif %}">
+          Admin &amp; Audit Log
+        </a>
+        {% endif %}
+      </nav>
+
+      <div class="user-box">
+        <span class="role-badge {{ 'role-admin' if current_user.role == 'ADMIN' else 'role-user' }}">
+          {{ current_user.role }}
+        </span>
+        <span class="username-text">{{ current_user.full_name }}</span>
+        <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-sm btn-outline">Keluar</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="container main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <small>{{ app_name }} &bull; Secure Containerized Application (Flask + SQLite + Docker + RBAC)</small>
+    </div>
+  </footer>
+</body>
+</html>

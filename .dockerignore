@@ -1,0 +1,23 @@
+# Abaikan file rahasia agar TIDAK pernah masuk ke dalam Docker Image
+.env
+*.env
+.env.*
+!.env.example
+
+# Abaikan cache & file environment lokal
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+venv/
+.venv/
+
+# Abaikan database lokal & file dokumentasi/test yang tidak perlu di image produksi
+data/*.db
+*.db
+.git/
+.gitignore
+test_security.py
+*.md
+screenshots/
+docker-compose.yml

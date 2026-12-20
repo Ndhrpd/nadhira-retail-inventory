@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Mutasi Stok - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-head">
+    <h2>Mutasi Stok Barang — {{ item['sku'] }}</h2>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline">&larr; Kembali</a>
+  </div>
+
+  <div class="info-box">
+    <strong>Produk:</strong> {{ item['name'] }}<br>
+    <strong>Stok Saat Ini:</strong> {{ item['stock'] }} unit &bull; <strong>Lokasi:</strong> {{ item['shelf_location'] }}
+  </div>
+
+  <form method="POST" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label>Jenis Mutasi *</label>
+      <div class="radio-row">
+        <label class="radio-card">
+          <input type="radio" name="mutation_type" value="INBOUND" checked>
+          <span>➕ INBOUND (Barang Masuk / Restock)</span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="mutation_type" value="OUTBOUND">
+          <span>➖ OUTBOUND (Barang Keluar / Terjual)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="quantity">Jumlah Unit *</label>
+      <input type="number" id="quantity" name="quantity" min="1" required value="5">
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Catatan Mutasi</label>
+      <input type="text" id="notes" name="notes" placeholder="Contoh: Restock dari supplier / Penjualan kasir">
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Batal</a>
+      <button type="submit" class="btn btn-primary">Proses Mutasi Stok</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

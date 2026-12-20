@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Login - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="card auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">🔐</div>
+      <h2>{{ app_name }}</h2>
+      <p class="muted">{{ store_name }}</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required autofocus placeholder="Masukkan username">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="Masukkan password">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Masuk ke Sistem</button>
+    </form>
+
+    <div class="auth-note">
+      <strong>Info Keamanan (RBAC &amp; Secret Management):</strong>
+      <ul>
+        <li>Role <strong>ADMIN</strong>: Akses penuh (Create, Read, Update, Delete, Mutasi Stok, Panel Admin).</li>
+        <li>Role <strong>USER</strong>: Akses terbatas (<em>Read-Only</em> / melihat data barang saja).</li>
+        <li>Credential disimpan aman di environment variable (<code>.env</code>), bukan di source code.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

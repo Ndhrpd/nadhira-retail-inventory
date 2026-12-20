@@ -1,0 +1,21 @@
+services:
+  inventory-app:
+    build: .
+    container_name: nadhira-inventory-container
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      # Named volume agar database SQLite tetap tersimpan dan bisa ditulis oleh non-root appuser
+      - nadhira_data:/app/data
+      # [OPSIONAL LIVE-EDIT] Hapus tanda "#" di bawah jika ingin mengubah codingan
+      # Python/HTML dan langsung melihat hasilnya di Docker tanpa rebuild:
+      # - ./app.py:/app/app.py
+      # - ./config.py:/app/config.py
+      # - ./templates:/app/templates
+      # - ./static:/app/static
+    restart: unless-stopped
+
+volumes:
+  nadhira_data:

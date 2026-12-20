@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Inventaris - {{ app_name }}{% endblock %}
+
+{% block content %}
+<!-- Ringkasan Statistik -->
+<section class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Jenis Produk</span>
+    <strong class="stat-value">{{ total_products }} Item</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Total Unit Stok</span>
+    <strong class="stat-value">{{ total_units }} Unit</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Stok Menipis (&le; {{ low_stock_threshold }})</span>
+    <strong class="stat-value {{ 'text-danger' if low_stock_count > 0 else '' }}">{{ low_stock_count }} Produk</strong>
+  </div>
+  <div class="stat-card highlight">
+    <span class="stat-label">Estimasi Nilai Aset</span>
+    <strong class="stat-value">Rp {{ "{:,.0f}".format(total_asset_value).replace(",", ".") }}</strong>
+  </div>
+</section>
+
+<!-- Info Hak Akses (RBAC) -->
+<section class="rbac-banner {{ 'rbac-admin' if current_user.role == 'ADMIN' else 'rbac-user' }}">
+  {% if current_user.role == 'ADMIN' %}
+    <span>🔓 Mode <strong>ADMIN</strong> aktif — Anda memiliki hak penuh untuk Menambah, Mengubah, Mutasi Stok, dan Menghapus barang.</span>
+  {% else %}
+    <span>🔒 Mode <strong>USER (Least Privilege)</strong> aktif — Anda hanya memiliki izin melihat data (Read-Only). Halaman <code>/admin</code> dan aksi CRUD diblokir.</span>
+  {% endif %}
+</section>
+
+<!-- Pencarian, Filter & Tombol Tambah -->
+<section class="card">
+  <div class="toolbar">
+    <form method="GET" action="{{ url_for('dashboard') }}" class="filter-form">
+      <input type="text" name="q" value="{{ search_query }}" placeholder="Cari nama, SKU, atau lokasi rak...">
+      <select name="category">
+        <option value="">Semua Kategori</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary">Cari</button>
+      {% if search_query or selected_category %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Reset</a>
+      {% endif %}
+    </form>
+
+    <div class="toolbar-actions">
+      {% if current_user.role == 'ADMIN' %}
+        <a href="{{ url_for('create_item') }}" class="btn btn-primary">+ Tambah Produk (Create)</a>
+      {% else %}
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-outline" title="Uji RBAC: Role USER akan ditolak">Uji Akses /admin</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Tabel Inventaris -->
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Nama Produk</th>
+          <th>Kategori</th>
+          <th>Harga Satuan</th>
+          <th>Stok</th>
+          <th>Lokasi Rak</th>
+          <th>Barcode</th>
+          {% if current_user.role == 'ADMIN' %}
+          <th class="text-center">Aksi (CRUD)</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% if items %}
+          {% for item in items %}
+          <tr>
+            <td><span class="sku-tag">{{ item['sku'] }}</span></td>
+            <td><strong>{{ item['name'] }}</strong></td>
+            <td><span class="cat-tag">{{ item['category'] }}</span></td>
+            <td>Rp {{ "{:,.0f}".format(item['price']).replace(",", ".") }}</td>
+            <td>
+              <span class="stock-num {{ 'stock-low' if item['stock'] <= low_stock_threshold else 'stock-ok' }}">
+                {{ item['stock'] }} unit
+              </span>
+            </td>
+            <td><code>{{ item['shelf_location'] }}</code></td>
+            <td><small class="muted">{{ item['barcode'] or '-' }}</small></td>
+            {% if current_user.role == 'ADMIN' %}
+            <td class="actions-cell">
+              <a href="{{ url_for('mutate_stock', item_id=item['id']) }}" class="btn btn-sm btn-outline" title="Mutasi Masuk/Keluar">Mutasi</a>
+              <a href="{{ url_for('edit_item', item_id=item['id']) }}" class="btn btn-sm btn-secondary" title="Edit Data">Edit</a>
+              <form method="POST" action="{{ url_for('delete_item', item_id=item['id']) }}" style="display:inline;" onsubmit="return confirm('Hapus produk {{ item['name'] }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-sm btn-danger" title="Hapus Produk">Hapus</button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="8" class="empty-state">Tidak ada barang yang cocok dengan pencarian Anda.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

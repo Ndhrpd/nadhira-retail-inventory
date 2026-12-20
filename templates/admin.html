@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin &amp; Audit Log - {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <h2>🛡️ Panel Administrator &amp; Status Keamanan Container</h2>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline">&larr; Kembali ke Inventaris</a>
+  </div>
+
+  <div class="security-summary">
+    <div class="sec-pill">
+      <span class="muted">Process User (Non-Root Check):</span>
+      <strong>{{ process_user }} (UID: {{ uid }})</strong>
+    </div>
+    <div class="sec-pill">
+      <span class="muted">Secret Key Management:</span>
+      <strong>{{ 'Environment Variable (.env) Aktif' if secret_configured else 'Runtime Ephemeral Secret' }}</strong>
+    </div>
+    <div class="sec-pill">
+      <span class="muted">Kontrol Akses (RBAC):</span>
+      <strong>Aktif (ADMIN &amp; USER)</strong>
+    </div>
+  </div>
+</section>
+
+<div class="grid-two">
+  <section class="card">
+    <h3>👥 Daftar Pengguna, Role (RBAC) &amp; Ubah Password</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Ubah Password Baru</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>
+              <code>{{ u['username'] }}</code><br>
+              <small class="muted">{{ u['full_name'] }}</small>
+            </td>
+            <td>
+              <span class="role-badge {{ 'role-admin' if u['role'] == 'ADMIN' else 'role-user' }}">{{ u['role'] }}</span>
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('change_user_password', user_id=u['id']) }}" style="display:flex; gap:6px; align-items:center;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="password" name="new_password" minlength="6" required placeholder="Min. 6 karakter" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; width:135px; font-size:0.82rem;">
+                <button type="submit" class="btn btn-sm btn-primary">Simpan</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>🔄 Riwayat Mutasi Stok Terbaru</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Produk</th>
+            <th>Jenis</th>
+            <th>Qty</th>
+            <th>Oleh</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if mutations %}
+            {% for m in mutations %}
+            <tr>
+              <td><small>{{ m['created_at'] }}</small></td>
+              <td>{{ m['sku'] }} - {{ m['item_name'] }}</td>
+              <td><span class="cat-tag">{{ m['mutation_type'] }}</span></td>
+              <td>{{ m['quantity'] }}</td>
+              <td>{{ m['performed_by'] }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="5" class="empty-state">Belum ada riwayat mutasi stok.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <h3>📜 Audit Log Keamanan (Zero Trust Monitoring)</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Aktivitas</th>
+          <th>Status</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td><small>{{ log['created_at'] }}</small></td>
+          <td><code>{{ log['username'] }}</code></td>
+          <td>{{ log['role'] }}</td>
+          <td><strong>{{ log['action'] }}</strong></td>
+          <td>
+            <span class="status-tag status-{{ log['status']|lower }}">{{ log['status'] }}</span>
+          </td>
+          <td><small class="muted">{{ log['detail'] }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
